@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Money Manager</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+
+</head>
+<body>
+
+<div class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <span class="brand-icon">◈</span>
+            Money Manager
+        </div>
+
+        <nav>
+            <a href="#dashboard" class="nav-link active">⌂ Dashboard</a>
+            <a href="#transactions" class="nav-link">▤ Transactions</a>
+            <a href="#reports" class="nav-link">▥ Reports</a>
+            <a href="#categories" class="nav-link">▦ Categories</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <span>Personal Finance</span>
+            <strong>Money Manager v3.0</strong>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main" id="dashboard">
+
+        <!-- HEADER -->
+        <header class="topbar">
+
+            <div>
+                <h1>Dashboard</h1>
+                <p>Track your money and spending.</p>
+            </div>
+
+            <div class="top-actions">
+                <input type="month" id="monthFilter">
+                <div class="avatar">Y</div>
+            </div>
+
+        </header>
+
+        <!-- BALANCE CARDS -->
+        <section class="balance-grid">
+
+            <div class="card total-card">
+                <div class="card-heading">
+                    <span>Total Money</span>
+                    <span>◈</span>
+                </div>
+
+                <h2 id="totalBalance">₹0</h2>
+                <small>Available balance</small>
+            </div>
+
+            <div class="card income-card">
+
+                <div class="card-heading">
+                    <span>Added Money</span>
+                    <span class="icon-circle">↓</span>
+                </div>
+
+                <h2 id="totalIncome">₹0</h2>
+                <small>Total income</small>
+
+            </div>
+
+            <div class="card expense-card">
+
+                <div class="card-heading">
+                    <span>Spent Money</span>
+                    <span class="icon-circle">↑</span>
+                </div>
+
+                <h2 id="totalExpense">₹0</h2>
+                <small>Total expenses</small>
+
+            </div>
+
+        </section>
+
+        <!-- ACTION BUTTONS -->
+        <section class="action-grid">
+
+            <button class="action-btn add-btn"
+                onclick="showForm('income')">
+                ＋ Add Money
+            </button>
+
+            <button class="action-btn spend-btn"
+                onclick="showForm('expense')">
+                － Spent Money
+            </button>
+
+        </section>
+
+        <!-- TRANSACTION FORM -->
+        <section class="card form-card" id="add-form">
+
+            <div class="section-heading">
+
+                <div>
+                    <h3 id="formTitle">Add Money</h3>
+                    <p>Enter your transaction details</p>
+                </div>
+
+                <button class="close-btn"
+                    onclick="hideForm()">✕</button>
+
+            </div>
+
+            <form id="transactionForm">
+
+                <div class="form-grid">
+
+                    <div class="field">
+                        <label>Transaction Type</label>
+
+                        <select id="type" required>
+                            <option value="income">Add Money</option>
+                            <option value="expense">Spent Money</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>Amount (₹)</label>
+
+                        <input type="number"
+                            id="amount"
+                            placeholder="Enter amount"
+                            min="0.01"
+                            step="0.01"
+                            required>
+                    </div>
+
+                    <div class="field">
+                        <label>Item / Source</label>
+
+                        <input type="text"
+                            id="item"
+                            placeholder="e.g. Groceries, Salary"
+                            required>
+                    </div>
+
+                    <div class="field">
+                        <label>Category</label>
+
+                        <select id="category" required>
+                            <option value="General">General</option>
+                            <option value="Salary">Salary</option>
+                            <option value="Food">Food</option>
+                            <option value="Groceries">Groceries</option>
+                            <option value="Travel">Travel</option>
+                            <option value="Shopping">Shopping</option>
+                            <option value="House Rent">House Rent</option>
+                            <option value="Healthcare">Healthcare</option>
+                            <option value="Education">Education</option>
+                            <option value="Entertainment">Entertainment</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="field full-field">
+                        <label>Date</label>
+
+                        <input type="date"
+                            id="date"
+                            required>
+                    </div>
+
+                </div>
+
+                <div class="form-buttons">
+
+                    <button type="submit"
+                        class="submit-btn"
+                        id="submitBtn">
+                        Save Transaction
+                    </button>
+
+                    <button type="button"
+                        class="cancel-btn"
+                        id="cancelEditBtn"
+                        onclick="cancelEdit()">
+                        Cancel
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+        <!-- MONTHLY SPENDING -->
+        <section class="card monthly-card">
+
+            <div>
+                <p>This Month Spend</p>
+                <h2 id="monthlySpend">₹0</h2>
+            </div>
+
+            <div class="month-icon">◷</div>
+
+        </section>
+
+        <!-- DAILY SPENDING -->
+        <section class="card chart-card" id="reports">
+
+            <div class="section-heading">
+
+                <div>
+                    <h3>Daily Spending</h3>
+                    <p id="chartSubtitle">Selected month</p>
+                </div>
+
+                <div class="average-box">
+                    <small>Average per day</small>
+                    <strong id="averageSpend">₹0</strong>
+                </div>
+
+            </div>
+
+            <div class="chart" id="dailyChart"></div>
+
+            <div class="chart-labels" id="chartLabels"></div>
+
+        </section>
+
+        <!-- TRANSACTIONS -->
+        <section class="card transactions-card" id="transactions">
+
+            <div class="section-heading">
+
+                <div>
+                    <h3>Transactions</h3>
+                    <p>Newest transaction date appears first</p>
+                </div>
+
+                <span id="transactionCount" class="count-badge">
+                    0 records
+                </span>
+
+            </div>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>Type</th>
+                            <th>Amount</th>
+                            <th>Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="transactionList"></tbody>
+
+                </table>
+
+            </div>
+
+            <div id="emptyState" class="empty-state">
+
+                <div>▤</div>
+                <h3>No transactions yet</h3>
+                <p>Add your first income or expense.</p>
+
+            </div>
+
+        </section>
+
+        <!-- SPEND BY ITEM -->
+        <section class="card category-card" id="categories">
+
+            <div class="section-heading">
+
+                <div>
+                    <h3>Spend by Item</h3>
+                    <p>Lifetime spending totals</p>
+                </div>
+
+            </div>
+
+            <div id="categoryList" class="category-list"></div>
+
+        </section>
+
+        <footer>
+            Money Manager · Manage your money wisely.
+        </footer>
+
+    </main>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
